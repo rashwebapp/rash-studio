@@ -918,6 +918,8 @@ function openAuthTab(tab) {
   document.getElementById('form-login').classList.toggle('hidden', !isLogin);
   document.getElementById('form-register').classList.toggle('hidden', isLogin);
   document.getElementById('form-otp').classList.add('hidden');
+  document.getElementById('form-forgot').classList.add('hidden');
+  document.getElementById('form-reset-confirm').classList.add('hidden');
 
   document.getElementById('auth-tab-login').className = 'py-2.5 rounded-xl ' + (isLogin ? 'bg-[#C5A059] text-[#092627]' : 'opacity-80');
   document.getElementById('auth-tab-register').className = 'py-2.5 rounded-xl ' + (!isLogin ? 'bg-[#C5A059] text-[#092627]' : 'opacity-80');
@@ -983,8 +985,135 @@ function showOtpStep(email) {
   APP_STATE.pendingOtpEmail = email;
   document.getElementById('form-login').classList.add('hidden');
   document.getElementById('form-register').classList.add('hidden');
+  document.getElementById('form-forgot').classList.add('hidden');
+  document.getElementById('form-reset-confirm').classList.add('hidden');
   document.getElementById('form-otp').classList.remove('hidden');
   document.getElementById('otp-email-label').textContent = `Masukkan 6 digit kode OTP yang dikirim ke ${email} (berlaku 5 menit).`;
+}
+
+function showForgotPasswordStep() {
+  document.getElementById('form-login').classList.add('hidden');
+  document.getElementById('form-register').classList.add('hidden');
+  document.getElementById('form-otp').classList.add('hidden');
+  document.getElementById('form-reset-confirm').classList.add('hidden');
+  document.getElementById('form-forgot').classList.remove('hidden');
+}
+
+async function submitRequestResetOtp(e) {
+  e.preventDefault();
+  if (!isLiveBackendConfigured()) {
+    showToast('Hubungkan URL Google Apps Script terlebih dahulu untuk reset via OTP.', 'warn');
+    return;
+  }
+  const email = document.getElementById('forgot-email').value.trim();
+  try {
+    const res = await apiPost({ action: 'requestResetOtp', email });
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return;
+    }
+    APP_STATE.pendingOtpEmail = res.email || email;
+    document.getElementById('form-forgot').classList.add('hidden');
+    document.getElementById('form-reset-confirm').classList.remove('hidden');
+    document.getElementById('reset-email-label').textContent = `Masukkan 6 digit kode OTP yang dikirim ke ${APP_STATE.pendingOtpEmail} (berlaku 5 menit).`;
+    showToast(res.message);
+    startResetCooldown();
+  } catch (err) {
+    showToast('Gagal mengirim OTP reset: ' + err.message, 'error');
+  }
+}
+
+function startResetCooldown() {
+  const btn = document.getElementById('btn-resend-reset-otp');
+  let sec = 60;
+  btn.disabled = true;
+  clearInterval(APP_STATE.otpCooldownTimer);
+  APP_STATE.otpCooldownTimer = setInterval(() => {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(APP_STATE.otpCooldownTimer);
+      btn.disabled = false;
+      btn.textContent = 'Kirim Ulang OTP';
+    } else {
+      btn.textContent = `Kirim Ulang OTP (${sec}d)`;
+    }
+  }, 1000);
+}
+
+async function handleResendResetOtp() {
+  if (!APP_STATE.pendingOtpEmail) return;
+  try {
+    const res = await apiPost({ action: 'requestResetOtp', email: APP_STATE.pendingOtpEmail });
+    if (!res.success) {
+      showToast(res.message, 'warn');
+      return;
+    }
+    showToast(res.message);
+    startResetCooldown();
+  } catch (err) {
+    showToast('Gagal kirim ulang OTP: ' + err.message, 'error');
+  }
+}
+
+async function submitConfirmResetPassword(e) {
+  e.preventDefault();
+  const otp = document.getElementById('reset-otp-input').value.trim();
+  const newPassword = document.getElementById('reset-new-password').value;
+  const confirmPassword = document.getElementById('reset-confirm-password').value;
+
+  if (newPassword !== confirmPassword) {
+    showToast('Konfirmasi password baru tidak sama.', 'error');
+    return;
+  }
+  try {
+    const res = await apiPost({
+      action: 'confirmResetPassword',
+      email: APP_STATE.pendingOtpEmail,
+      otp,
+      newPassword
+    });
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return;
+    }
+    showToast(res.message);
+    e.target.reset();
+    openAuthTab('login');
+  } catch (err) {
+    showToast('Gagal menyimpan password baru: ' + err.message, 'error');
+  }
+}
+
+async function submitChangePassword(e, prefix) {
+  e.preventDefault();
+  if (!APP_STATE.session || !isLiveBackendConfigured()) {
+    showToast('Silakan login dengan backend live untuk mengganti password.', 'warn');
+    return;
+  }
+  const oldPassword = document.getElementById(`${prefix}-old-pass`).value;
+  const newPassword = document.getElementById(`${prefix}-new-pass`).value;
+  const confirmPassword = document.getElementById(`${prefix}-confirm-pass`).value;
+
+  if (newPassword !== confirmPassword) {
+    showToast('Konfirmasi password baru tidak cocok.', 'error');
+    return;
+  }
+  try {
+    const res = await apiPost({
+      action: 'changePassword',
+      session_token: APP_STATE.session.token,
+      oldPassword,
+      newPassword
+    });
+    if (!res.success) {
+      showToast(res.message, 'error');
+      return;
+    }
+    showToast(res.message);
+    e.target.reset();
+  } catch (err) {
+    showToast('Gagal mengubah password: ' + err.message, 'error');
+  }
 }
 
 function startOtpCooldown() {
@@ -1343,6 +1472,16 @@ function renderAdminTab() {
             </div>
           </div>
           <button type="submit" class="btn-gold px-5 rounded-xl text-xs">Simpan Pengaturan</button>
+        </form>
+
+        <form onsubmit="submitChangePassword(event, 'adm')" class="rash-card-alt rounded-2xl p-4 space-y-3">
+          <div class="font-extrabold text-sm">Ganti Password / PIN Super Admin</div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input id="adm-old-pass" type="password" required placeholder="Password / PIN Lama" class="rash-input" />
+            <input id="adm-new-pass" type="password" minlength="6" required placeholder="Password Baru (min. 6 karakter)" class="rash-input" />
+            <input id="adm-confirm-pass" type="password" minlength="6" required placeholder="Ulangi Password Baru" class="rash-input" />
+          </div>
+          <button type="submit" class="btn-gold px-5 rounded-xl text-xs">Simpan Password Admin Baru</button>
         </form>
 
         <div class="rash-card-alt rounded-2xl p-4 space-y-3">

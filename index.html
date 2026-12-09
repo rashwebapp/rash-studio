@@ -457,6 +457,16 @@
               <textarea id="marketing-kit-text" rows="4" readonly class="rash-input text-xs"></textarea>
               <button onclick="copyMarketingKit()" class="btn-outline-gold w-full rounded-xl text-xs font-bold">Salin Teks Promosi</button>
             </div>
+
+            <div class="rash-card rounded-3xl p-6 space-y-3">
+              <h3 class="text-lg font-bold">Keamanan &amp; Ganti Password</h3>
+              <form onsubmit="submitChangePassword(event, 'aff')" class="space-y-3">
+                <input id="aff-old-pass" type="password" required placeholder="Password Lama" class="rash-input text-xs" />
+                <input id="aff-new-pass" type="password" minlength="6" required placeholder="Password Baru (min. 6 karakter)" class="rash-input text-xs" />
+                <input id="aff-confirm-pass" type="password" minlength="6" required placeholder="Ulangi Password Baru" class="rash-input text-xs" />
+                <button type="submit" class="btn-gold w-full rounded-xl text-xs">Simpan Password Baru</button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
@@ -516,6 +526,11 @@
             <input id="login-password" type="password" required placeholder="••••••••" class="rash-input mt-1" />
           </div>
           <button type="submit" class="btn-gold w-full rounded-xl text-sm">Masuk Sekarang</button>
+          <div class="text-center pt-1">
+            <button type="button" onclick="showForgotPasswordStep()" class="text-xs font-semibold underline opacity-80 hover:text-[#C5A059]">
+              Lupa Password / PIN? Reset via OTP Email
+            </button>
+          </div>
         </form>
 
         <!-- Form Register -->
@@ -548,6 +563,32 @@
           <input id="otp-code-input" type="text" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" class="rash-input text-center text-2xl tracking-[0.5em] font-extrabold" />
           <button type="submit" class="btn-gold w-full rounded-xl text-sm">Verifikasi &amp; Aktifkan Akun</button>
           <button id="btn-resend-otp" type="button" onclick="handleResendOtp()" class="btn-outline-gold w-full rounded-xl text-xs font-bold">
+            Kirim Ulang OTP
+          </button>
+        </form>
+
+        <!-- Form Lupa Password (Minta OTP Reset) -->
+        <form id="form-forgot" onsubmit="submitRequestResetOtp(event)" class="hidden space-y-4">
+          <div class="text-center space-y-1">
+            <div class="text-sm font-bold text-[#C5A059]">Reset Password via OTP Email</div>
+            <p class="text-xs opacity-80">Masukkan email terdaftar Anda. Kami akan mengirim 6 digit kode OTP gratis.</p>
+          </div>
+          <input id="forgot-email" type="email" required placeholder="email@domain.com" class="rash-input" />
+          <button type="submit" class="btn-gold w-full rounded-xl text-sm">Kirim Kode OTP Reset</button>
+          <button type="button" onclick="openAuthTab('login')" class="btn-outline-gold w-full rounded-xl text-xs font-bold">Kembali ke Login</button>
+        </form>
+
+        <!-- Form Konfirmasi Password Baru via OTP -->
+        <form id="form-reset-confirm" onsubmit="submitConfirmResetPassword(event)" class="hidden space-y-3">
+          <div class="text-center space-y-1">
+            <div class="text-sm font-bold text-[#C5A059]">Buat Password Baru</div>
+            <p id="reset-email-label" class="text-xs opacity-80">Masukkan 6 digit kode OTP dari email Anda.</p>
+          </div>
+          <input id="reset-otp-input" type="text" maxlength="6" pattern="[0-9]{6}" required placeholder="Kode OTP 6 Digit" class="rash-input text-center text-xl tracking-[0.4em] font-extrabold" />
+          <input id="reset-new-password" type="password" minlength="6" required placeholder="Password Baru (min. 6 karakter)" class="rash-input" />
+          <input id="reset-confirm-password" type="password" minlength="6" required placeholder="Ulangi Password Baru" class="rash-input" />
+          <button type="submit" class="btn-gold w-full rounded-xl text-sm">Simpan Password Baru</button>
+          <button id="btn-resend-reset-otp" type="button" onclick="handleResendResetOtp()" class="btn-outline-gold w-full rounded-xl text-xs font-bold">
             Kirim Ulang OTP
           </button>
         </form>
