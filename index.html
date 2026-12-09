@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>RASH WebApp Studio — Ubah Ide Bisnis Jadi Aplikasi Siap Pakai</title>
+  <meta name="description" content="RASH WebApp Studio: Jasa Pembuatan WebApp, Aplikasi Kasir UMKM, Landing Page, dan Program Afiliasi tanpa biaya server bulanan." />
+  <meta name="theme-color" content="#0F3D3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/rash-logo.jpg" type="image/jpeg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tealbrand: '#0F3D3E',
+            tealdeep: '#092627',
+            tealcard: '#0D3233',
+            goldbrand: '#C5A059',
+            creambg: '#F7F6F2'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="pb-20 md:pb-0">
+
+  <!-- =========================================================
+       SMART SPLASH SCREEN (1.3 detik / 1x per sesi)
+       ========================================================= -->
+  <div id="splash-screen" aria-hidden="true">
+    <div class="relative flex items-center justify-center w-36 h-36">
+      <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="68" fill="none" stroke="rgba(197,160,89,0.22)" stroke-width="3" />
+        <circle class="splash-ring" cx="75" cy="75" r="68" fill="none" stroke="#C5A059" stroke-width="4" stroke-linecap="round" />
+      </svg>
+      <img src="./assets/rash-logo.jpg" alt="Logo RASH Studio" class="w-24 h-24 rounded-full object-cover border-2 border-[#C5A059] shadow-xl" />
+    </div>
+    <h1 class="mt-5 text-xl font-extrabold tracking-widest text-[#C5A059]">RASH WEBAPP STUDIO</h1>
+    <p class="mt-1 text-xs text-[#F7F6F2]/80">Ubah Ide Bisnis Jadi Aplikasi Siap Pakai.</p>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION & DEMO MODE NOTICE
+       ========================================================= -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <div id="preview-banner" class="hidden bg-[#C5A059] text-[#092627] text-xs font-semibold px-4 py-2 text-center">
+    Mode Pratinjau Lokal aktif — Pasang URL Web App Google Apps Script di <code class="underline">app.js</code> (atau <button onclick="openConfigModal()" class="underline font-bold">Klik di sini untuk uji URL GAS</button>) untuk menghubungkan database live.
+  </div>
+
+  <!-- =========================================================
+       STICKY GLASS NAVBAR
+       ========================================================= -->
+  <header class="sticky top-0 z-40 rash-glass-nav">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left min-h-[44px]">
+        <img src="./assets/rash-logo.jpg" alt="RASH Studio" class="w-10 h-10 rounded-full object-cover border border-[#C5A059] shrink-0" />
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">RASH <span class="text-[#C5A059]">WEBAPP</span></div>
+          <div id="nav-capacity-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold opacity-90">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Slot Tersedia</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-semibold">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-[#C5A059]/15 transition">Beranda</button>
+        <button data-nav="portfolio" onclick="navigateTo('portfolio')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-[#C5A059]/15 transition">Portofolio</button>
+        <button data-nav="affiliate" onclick="navigateTo('affiliate')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-[#C5A059]/15 transition">Program Afiliator</button>
+        <button data-nav="client" onclick="navigateTo('client')" class="nav-link px-3.5 py-2 rounded-xl hover:bg-[#C5A059]/15 transition">Portal Klien</button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Ganti Mode Terang/Gelap" class="w-11 h-11 rounded-xl rash-card flex items-center justify-center text-lg hover:border-[#C5A059] transition" title="Mode Terang / Gelap">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button id="nav-auth-btn" onclick="handleNavAuthClick()" class="btn-gold px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+          <span>Masuk / Daftar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN SPA VIEWPORT
+       ========================================================= -->
+  <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-12">
+
+    <!-- *******************************************************
+         VIEW 1: BERANDA (HOME)
+         ******************************************************* -->
+    <section id="view-home" class="spa-view space-y-14">
+
+      <!-- 1. HERO SECTION & CLICK-TO-PLAY VIDEO SHOWCASE -->
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full rash-card text-xs font-bold">
+            <span id="hero-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="hero-capacity-text">Status Studio: Slot Tersedia</span>
+          </div>
+
+          <h2 class="font-display text-3xl sm:text-5xl font-bold leading-tight">
+            Ubah Ide Bisnis Jadi <span class="text-[#C5A059]">Aplikasi Siap Pakai.</span>
+          </h2>
+
+          <p class="text-sm sm:text-base opacity-85 leading-relaxed max-w-xl">
+            Bangun WebApp Kasir, Sistem Booking, Portal HRD, hingga Landing Page elegan untuk UMKM &amp; perusahaan. <strong>Bebas biaya sewa server bulanan (Rp0)</strong> dengan data 100% milik Anda.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#calculator-section" onclick="scrollToEl('calculator-section')" class="btn-gold px-6 rounded-xl inline-flex items-center justify-center gap-2 text-sm">
+              <span>Hitung Harga Custom</span>
+              <span>→</span>
+            </a>
+            <button onclick="openWaConsult()" class="btn-outline-gold px-5 rounded-xl inline-flex items-center justify-center gap-2 text-sm font-semibold">
+              <span>Konsultasi WA</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-2 max-w-md text-center">
+            <div class="rash-card rounded-2xl p-3">
+              <div class="text-lg font-extrabold text-[#C5A059]">Rp0</div>
+              <div class="text-[11px] opacity-80">Biaya Server</div>
+            </div>
+            <div class="rash-card rounded-2xl p-3">
+              <div class="text-lg font-extrabold text-[#C5A059]">30–60 Hr</div>
+              <div class="text-[11px] opacity-80">Garansi Resmi</div>
+            </div>
+            <div class="rash-card rounded-2xl p-3">
+              <div class="text-lg font-extrabold text-[#C5A059]">20%</div>
+              <div class="text-[11px] opacity-80">Komisi Mitra</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Click-to-Play Video Showcase -->
+        <div class="lg:col-span-6">
+          <div class="rash-card rounded-3xl p-3 sm:p-4">
+            <div id="hero-video-wrapper" class="relative aspect-video rounded-2xl overflow-hidden bg-[#092627] flex items-center justify-center group cursor-pointer" onclick="activateHeroVideo()">
+              <img src="./assets/rash-logo.jpg" loading="lazy" alt="Video Showcase RASH Studio" class="w-28 h-28 rounded-full opacity-90 border-2 border-[#C5A059] group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#092627]/90 via-[#092627]/30 to-transparent flex flex-col justify-end p-5">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-full bg-[#C5A059] text-[#092627] flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                    ▶
+                  </div>
+                  <div class="text-[#F7F6F2]">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#C5A059]">Video Showcase</div>
+                    <div id="hero-video-title" class="text-sm sm:text-base font-bold">Lihat Demo Ekosistem RASH Studio</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. KATALOG APLIKASI UTAMA (TEMPLATE SIAP PAKAI) -->
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Template Siap Pakai</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Katalog Aplikasi Utama</h3>
+            <p class="text-xs sm:text-sm opacity-80 mt-1">Geser ke samping di HP untuk melihat semua paket aplikasi.</p>
+          </div>
+          <a href="https://lynk.id/rashstudio" target="_blank" rel="noopener" class="btn-outline-gold px-4 rounded-xl inline-flex items-center text-xs font-bold">
+            Etalase Lynk.id ↗
+          </a>
+        </div>
+
+        <div id="catalog-grid" class="swipe-row">
+          <!-- Diisi dinamis oleh app.js -->
+        </div>
+      </div>
+
+      <!-- 3. ALUR PEMESANAN & KEBIJAKAN LAYANAN -->
+      <div class="space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Transparan &amp; Jelas</span>
+          <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">Alur Pemesanan &amp; Kebijakan Layanan</h3>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rash-card rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#C5A059]/20 text-[#C5A059]">Jalur 1 — Aplikasi Template</span>
+              <span class="text-xs font-bold opacity-75">Cepat &amp; Praktis</span>
+            </div>
+            <h4 class="text-lg font-bold">Lunas 100% di Muka</h4>
+            <ul class="text-sm space-y-2 opacity-90">
+              <li>✅ Maksimal <strong>2x revisi minor</strong> (penyesuaian logo, warna, teks dalam 7 hari).</li>
+              <li>✅ <strong>Garansi maintenance 30 hari</strong> penuh bebas biaya perbaikan bug.</li>
+              <li>ℹ️ <em>Non-refundable</em> setelah file/akses salinan dikirim ke akun Anda.</li>
+            </ul>
+          </div>
+
+          <div class="rash-card rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#0F3D3E] text-[#F7F6F2] dark:bg-[#C5A059] dark:text-[#092627]">Jalur 2 — Aplikasi Custom</span>
+              <span class="text-xs font-bold opacity-75">Sesuai Alur Bisnis</span>
+            </div>
+            <h4 class="text-lg font-bold">DP Minimal 50% + Pelunasan 50%</h4>
+            <ul class="text-sm space-y-2 opacity-90">
+              <li>✅ Pelunasan 50% dilakukan sebelum serah terima &amp; deploy final.</li>
+              <li>✅ Maksimal <strong>3x revisi</strong> sesuai kesepakatan awal (fitur baru = Add-on berbayar).</li>
+              <li>✅ <strong>Garansi maintenance 60 hari</strong>. (DP 50% <em>Non-Refundable</em> jika batal sepihak).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. KALKULATOR SIMULASI INTERAKTIF (DUAL-MODE) -->
+      <div id="calculator-section" class="rash-card rounded-3xl p-5 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#C5A059]/25 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Simulasi Real-Time</span>
+            <h3 class="text-2xl font-extrabold mt-1">Kalkulator Harga &amp; Komisi</h3>
+          </div>
+          <div class="inline-flex p-1 rounded-2xl rash-card-alt">
+            <button id="calc-tab-custom" onclick="switchCalcMode('custom')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-[#C5A059] text-[#092627]">
+              Harga Aplikasi Custom
+            </button>
+            <button id="calc-tab-affiliate" onclick="switchCalcMode('affiliate')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition opacity-80">
+              Simulasi Komisi Afiliator
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 1: Live Price Calculator -->
+        <div id="calc-panel-custom" class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-3" id="custom-modules-list">
+            <!-- Diisi dinamis oleh app.js -->
+          </div>
+          <div class="lg:col-span-5">
+            <div class="rash-card-alt rounded-2xl p-6 space-y-4 sticky top-24">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#C5A059]">Ringkasan Estimasi</div>
+              <div class="flex justify-between items-baseline">
+                <span class="text-sm opacity-80">Total Estimasi</span>
+                <span id="calc-total-price" class="text-2xl sm:text-3xl font-extrabold">Rp350.000</span>
+              </div>
+              <div class="flex justify-between items-center text-sm py-2 border-y border-[#C5A059]/20">
+                <span>Nominal DP 50%</span>
+                <span id="calc-dp-price" class="font-bold text-[#C5A059] text-base">Rp175.000</span>
+              </div>
+              <div class="flex justify-between items-center text-xs opacity-85">
+                <span>Estimasi Pengerjaan</span>
+                <span id="calc-est-days" class="font-bold">3 Hari Kerja</span>
+              </div>
+              <div class="flex justify-between items-center text-xs opacity-85">
+                <span>Perlindungan</span>
+                <span class="font-bold">3x Revisi &amp; Garansi 60 Hari</span>
+              </div>
+              <button onclick="openCustomOrderModal()" class="btn-gold w-full rounded-xl text-sm">
+                Pesan Aplikasi Custom Ini
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2: Simulasi Keuntungan Afiliator -->
+        <div id="calc-panel-affiliate" class="hidden grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm font-bold">
+                <span>Jumlah Klien Closing</span>
+                <span id="sim-clients-val" class="text-[#C5A059]">4 Klien</span>
+              </div>
+              <input id="sim-clients-slider" type="range" min="1" max="20" value="4" class="gold-slider" oninput="updateAffiliateSimulator()" />
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm font-bold">
+                <span>Rata-rata Nilai Proyek</span>
+                <span id="sim-value-val" class="text-[#C5A059]">Rp1.000.000</span>
+              </div>
+              <input id="sim-value-slider" type="range" min="250000" max="5000000" step="50000" value="1000000" class="gold-slider" oninput="updateAffiliateSimulator()" />
+            </div>
+            <p class="text-xs opacity-75">
+              *Komisi dihitung berjenjang berlaku maju: Starter 1–2 klien (10%), Partner 3–5 klien (12,5%), Pro Partner 6–10 klien (15%), VIP Ambassador &gt;10 klien (17,5%–20%).
+            </p>
+          </div>
+          <div class="lg:col-span-5 rash-card-alt rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-[#C5A059]">Potensi Tier Anda</span>
+              <span id="sim-tier-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#C5A059] text-[#092627]">Partner (12,5%)</span>
+            </div>
+            <div>
+              <div class="text-xs opacity-80">Estimasi Total Komisi</div>
+              <div id="sim-total-comm" class="text-3xl font-extrabold text-[#C5A059] mt-1">Rp500.000</div>
+            </div>
+            <button onclick="navigateTo('auth')" class="btn-gold w-full rounded-xl text-sm">
+              Daftar Afiliator Gratis
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- *******************************************************
+         VIEW 2: PORTOFOLIO
+         ******************************************************* -->
+    <section id="view-portfolio" class="spa-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Karya Nyata Studio</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Portofolio Aplikasi &amp; Website</h2>
+        </div>
+        <div id="portfolio-filters" class="flex flex-wrap gap-2">
+          <button onclick="filterPortfolio('Semua')" data-cat="Semua" class="port-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#C5A059] text-[#092627] min-h-[44px]">Semua</button>
+          <button onclick="filterPortfolio('Landing Page')" data-cat="Landing Page" class="port-filter-btn px-4 py-2 rounded-xl text-xs font-bold rash-card min-h-[44px]">Landing Page</button>
+          <button onclick="filterPortfolio('Website')" data-cat="Website" class="port-filter-btn px-4 py-2 rounded-xl text-xs font-bold rash-card min-h-[44px]">Website</button>
+          <button onclick="filterPortfolio('Aplikasi Custom')" data-cat="Aplikasi Custom" class="port-filter-btn px-4 py-2 rounded-xl text-xs font-bold rash-card min-h-[44px]">Aplikasi Custom</button>
+        </div>
+      </div>
+
+      <div id="portfolio-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Diisi dinamis oleh app.js -->
+      </div>
+    </section>
+
+    <!-- *******************************************************
+         VIEW 3: PROGRAM & DASHBOARD AFILIATOR
+         ******************************************************* -->
+    <section id="view-affiliate" class="spa-view hidden space-y-8">
+      <!-- Sub-View Publik jika belum login sebagai Afiliator -->
+      <div id="affiliate-public-info" class="space-y-6">
+        <div class="rash-card rounded-3xl p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#C5A059]/20 text-[#C5A059]">Program Kemitraan Resmi</span>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold">Raih Komisi Hingga 20% Tanpa Modal</h2>
+            <p class="text-sm opacity-85 leading-relaxed">
+              Daftar gratis dengan verifikasi OTP Email. Dapatkan kode referral unik &amp; perlindungan prospek <strong>Lead Locking 14 hari</strong> agar calon klien Anda tidak diserobot pihak lain.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="openAuthTab('register')" class="btn-gold px-6 rounded-xl text-sm">Gabung Pre-Member Sekarang</button>
+              <button onclick="openAuthTab('login')" class="btn-outline-gold px-5 rounded-xl text-sm font-semibold">Sudah Punya Akun</button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 rash-card-alt rounded-2xl p-5 space-y-3 text-sm">
+            <div class="font-bold text-[#C5A059]">Jenjang Komisi Berlaku Maju:</div>
+            <div class="flex justify-between py-1.5 border-b border-[#C5A059]/20"><span>Starter (1–2 Klien)</span><strong>10%</strong></div>
+            <div class="flex justify-between py-1.5 border-b border-[#C5A059]/20"><span>Partner (3–5 Klien)</span><strong>12,5%</strong></div>
+            <div class="flex justify-between py-1.5 border-b border-[#C5A059]/20"><span>Pro Partner (6–10 Klien)</span><strong>15%</strong></div>
+            <div class="flex justify-between py-1.5"><span>VIP Ambassador (&gt;10 Klien)</span><strong>17,5% – 20%</strong></div>
+            <p class="text-xs opacity-75 pt-1">Template: 100% langsung siap cair. Custom: 50% cair saat DP masuk, 50% saat pelunasan.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-View Dashboard Afiliator (Setelah Login) -->
+      <div id="affiliate-dashboard-panel" class="hidden space-y-6">
+        <!-- Header & Status Pre-Member / Active -->
+        <div class="rash-card rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <img src="./assets/rash-logo.jpg" alt="RASH Partner" class="w-14 h-14 rounded-full border-2 border-[#C5A059] object-cover" />
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="aff-dash-name" class="text-xl font-extrabold">Partner RASH</h2>
+                <span id="aff-status-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300">Pre-Member</span>
+                <span id="aff-tier-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-[#C5A059] text-[#092627]">Starter (10%)</span>
+              </div>
+              <p class="text-xs opacity-80 mt-1">Kode Referral: <strong id="aff-ref-code" class="text-[#C5A059]">RASH-XXXX</strong></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyReferralLink()" class="btn-gold px-4 rounded-xl text-xs">Salin Link Referral</button>
+            <button onclick="logoutUser()" class="btn-outline-gold px-4 rounded-xl text-xs font-bold">Keluar</button>
+          </div>
+        </div>
+
+        <!-- Peringatan Pre-Member -->
+        <div id="aff-premember-alert" class="hidden rounded-2xl p-4 bg-amber-500/15 border border-amber-500/40 text-xs sm:text-sm">
+          <strong>Status Pre-Member:</strong> Anda sudah bisa menyebar link referral &amp; mengunci prospek (<em>Lead Lock</em>). Tombol <strong>Withdraw</strong> akan otomatis terbuka setelah 1 klien pertama Anda melakukan pembayaran valid (Lunas Template / DP 50% Custom).
+        </div>
+
+        <!-- Ringkasan Komisi & Progress Bar Tier -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rash-card rounded-2xl p-5">
+            <div class="text-xs opacity-75">Komisi Siap Cair</div>
+            <div id="aff-comm-ready" class="text-2xl font-extrabold text-[#C5A059] mt-1">Rp0</div>
+          </div>
+          <div class="rash-card rounded-2xl p-5">
+            <div class="text-xs opacity-75">Komisi Tertahan (Menunggu Pelunasan)</div>
+            <div id="aff-comm-pending" class="text-2xl font-extrabold mt-1">Rp0</div>
+          </div>
+          <div class="rash-card rounded-2xl p-5">
+            <div class="text-xs opacity-75">Total Sudah Dicairkan</div>
+            <div id="aff-comm-withdrawn" class="text-2xl font-extrabold mt-1">Rp0</div>
+          </div>
+          <div class="rash-card rounded-2xl p-5 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span>Progres Tier</span>
+              <span id="aff-tier-progress-text" class="font-bold">0/3 Klien</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#C5A059]/20 overflow-hidden">
+              <div id="aff-tier-progress-bar" class="h-full bg-[#C5A059] transition-all" style="width: 10%"></div>
+            </div>
+            <div id="aff-next-tier-label" class="text-[11px] opacity-75">Menuju Partner (12,5%)</div>
+          </div>
+        </div>
+
+        <!-- Lead Locking 14 Hari + Withdraw & Marketing Kit -->
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Form Lead Locking -->
+          <div class="lg:col-span-6 rash-card rounded-3xl p-6 space-y-4">
+            <div>
+              <h3 class="text-lg font-bold">Kunci Prospek (Lead Lock 14 Hari)</h3>
+              <p class="text-xs opacity-80">Daftarkan calon klien yang sedang Anda prospek agar komisinya aman terkunci selama 14 hari.</p>
+            </div>
+            <form onsubmit="submitLeadLock(event)" class="space-y-3">
+              <input id="lock-name" type="text" required placeholder="Nama Calon Klien / Usaha" class="rash-input" />
+              <input id="lock-wa" type="tel" required placeholder="Nomor WhatsApp (cth: 08123456789)" class="rash-input" />
+              <select id="lock-interest" class="rash-input">
+                <option value="E-Kasir POS">E-Kasir POS</option>
+                <option value="Resto Pro">Resto Pro</option>
+                <option value="ILaundry POS">ILaundry POS</option>
+                <option value="Paket Landing Page">Paket Landing Page</option>
+                <option value="Aplikasi Custom">Aplikasi Custom</option>
+              </select>
+              <button type="submit" class="btn-gold w-full rounded-xl text-sm">Kunci Prospek 14 Hari</button>
+            </form>
+
+            <div class="pt-3 border-t border-[#C5A059]/20">
+              <div class="text-xs font-bold mb-2">Daftar Prospek Terkunci Anda:</div>
+              <div id="aff-locks-list" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Withdraw & Marketing Kit -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="rash-card rounded-3xl p-6 space-y-4">
+              <h3 class="text-lg font-bold">Pencairan Komisi (Withdraw)</h3>
+              <form onsubmit="submitWithdraw(event)" class="space-y-3">
+                <input id="wd-bank" type="text" required placeholder="Bank / E-Wallet & No. Rekening a.n Pemilik" class="rash-input" />
+                <input id="wd-amount" type="number" min="50000" step="10000" required placeholder="Nominal Withdraw (min. Rp50.000)" class="rash-input" />
+                <button id="btn-withdraw" type="submit" class="btn-gold w-full rounded-xl text-sm">Ajukan Pencairan Komisi</button>
+              </form>
+              <div id="aff-payouts-list" class="space-y-2 text-xs pt-2"></div>
+            </div>
+
+            <div class="rash-card rounded-3xl p-6 space-y-3">
+              <h3 class="text-lg font-bold">Marketing Kit Siap Salin</h3>
+              <textarea id="marketing-kit-text" rows="4" readonly class="rash-input text-xs"></textarea>
+              <button onclick="copyMarketingKit()" class="btn-outline-gold w-full rounded-xl text-xs font-bold">Salin Teks Promosi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- *******************************************************
+         VIEW 4: PORTAL PESANAN KLIEN (MAGIC LOOKUP)
+         ******************************************************* -->
+    <section id="view-client" class="spa-view hidden space-y-6">
+      <div class="max-w-2xl mx-auto rash-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="flex items-center gap-3">
+          <img src="./assets/rash-logo.jpg" alt="RASH Studio" class="w-11 h-11 rounded-full border border-[#C5A059]" />
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Portal Pesanan Klien</h2>
+            <p class="text-xs opacity-80">Lacak progres aplikasi, sisa tagihan, kuota revisi &amp; garansi tanpa password.</p>
+          </div>
+        </div>
+
+        <form onsubmit="submitMagicLookup(event)" class="grid sm:grid-cols-12 gap-3">
+          <input id="lookup-order-id" type="text" required placeholder="No. Order (cth: ORD-2612-001)" class="rash-input sm:col-span-5" />
+          <input id="lookup-contact" type="text" required placeholder="No. WA atau Email" class="rash-input sm:col-span-5" />
+          <button type="submit" class="btn-gold sm:col-span-2 rounded-xl text-sm px-4">Cek</button>
+        </form>
+        <p class="text-[11px] opacity-70">Contoh uji coba pratinjau: <code class="font-bold">ORD-2612-001</code> &amp; <code class="font-bold">081234567890</code></p>
+      </div>
+
+      <!-- Hasil Magic Lookup -->
+      <div id="client-lookup-result" class="hidden max-w-3xl mx-auto rash-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <!-- Diisi dinamis oleh app.js -->
+      </div>
+    </section>
+
+    <!-- *******************************************************
+         VIEW 5: LOGIN & REGISTRASI (OTP EMAIL GRATIS)
+         ******************************************************* -->
+    <section id="view-auth" class="spa-view hidden">
+      <div class="max-w-md mx-auto rash-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <img src="./assets/rash-logo.jpg" alt="RASH Studio" class="w-16 h-16 rounded-full mx-auto border-2 border-[#C5A059]" />
+          <h2 class="text-xl font-extrabold">Akses Satu Pintu</h2>
+          <p class="text-xs opacity-80">Super Admin, Afiliator Partner, &amp; Portal Klien</p>
+        </div>
+
+        <div class="grid grid-cols-2 p-1 rounded-2xl rash-card-alt text-xs font-bold">
+          <button id="auth-tab-login" onclick="openAuthTab('login')" class="py-2.5 rounded-xl bg-[#C5A059] text-[#092627]">Masuk</button>
+          <button id="auth-tab-register" onclick="openAuthTab('register')" class="py-2.5 rounded-xl opacity-80">Daftar Afiliator</button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="form-login" onsubmit="submitLogin(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold">Email</label>
+            <input id="login-email" type="email" required placeholder="email@domain.com" class="rash-input mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Password / PIN Admin</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="rash-input mt-1" />
+          </div>
+          <button type="submit" class="btn-gold w-full rounded-xl text-sm">Masuk Sekarang</button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="form-register" onsubmit="submitRegister(event)" class="hidden space-y-3">
+          <div>
+            <label class="text-xs font-semibold">Nama Lengkap</label>
+            <input id="reg-name" type="text" required placeholder="Nama Anda" class="rash-input mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Email Aktif (Untuk Kode OTP)</label>
+            <input id="reg-email" type="email" required placeholder="email@gmail.com" class="rash-input mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">No. WhatsApp</label>
+            <input id="reg-wa" type="tel" required placeholder="08123456789" class="rash-input mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Password (Min. 6 karakter)</label>
+            <input id="reg-password" type="password" minlength="6" required placeholder="Minimal 6 karakter" class="rash-input mt-1" />
+          </div>
+          <button type="submit" class="btn-gold w-full rounded-xl text-sm">Daftar &amp; Kirim OTP Email</button>
+        </form>
+
+        <!-- Form Verifikasi OTP 6 Digit -->
+        <form id="form-otp" onsubmit="submitVerifyOtp(event)" class="hidden space-y-4">
+          <div class="text-center space-y-1">
+            <div class="text-sm font-bold text-[#C5A059]">Verifikasi OTP Email</div>
+            <p id="otp-email-label" class="text-xs opacity-80">Masukkan 6 digit kode yang dikirim ke email Anda (berlaku 5 menit).</p>
+          </div>
+          <input id="otp-code-input" type="text" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" class="rash-input text-center text-2xl tracking-[0.5em] font-extrabold" />
+          <button type="submit" class="btn-gold w-full rounded-xl text-sm">Verifikasi &amp; Aktifkan Akun</button>
+          <button id="btn-resend-otp" type="button" onclick="handleResendOtp()" class="btn-outline-gold w-full rounded-xl text-xs font-bold">
+            Kirim Ulang OTP
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- *******************************************************
+         VIEW 6: CONTROL PANEL SUPER ADMIN (FULL CRUD)
+         ******************************************************* -->
+    <section id="view-admin" class="spa-view hidden space-y-6">
+      <div class="rash-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#C5A059]">Super Admin Control Panel</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">Pusat Kendali RASH WebApp Studio</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="loadAdminData()" class="btn-teal px-4 rounded-xl text-xs font-bold">Refresh Data</button>
+          <button onclick="logoutUser()" class="btn-outline-gold px-4 rounded-xl text-xs font-bold">Keluar Admin</button>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchAdminTab('orders')" data-admintab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#C5A059] text-[#092627] min-h-[44px]">Pesanan &amp; Klien</button>
+        <button onclick="switchAdminTab('portfolio')" data-admintab="portfolio" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Portofolio &amp; Katalog</button>
+        <button onclick="switchAdminTab('affiliates')" data-admintab="affiliates" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Afiliator, Lead &amp; Payout</button>
+        <button onclick="switchAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Pengaturan &amp; Tarif</button>
+      </div>
+
+      <div id="admin-tab-content" class="rash-card rounded-3xl p-5 sm:p-6">
+        <!-- Konten Admin dirender dinamis oleh app.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       FOOTER RESMI RASH STUDIO
+       ========================================================= -->
+  <footer class="mt-16 border-t border-[#C5A059]/25 py-8 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-85">
+      <div class="flex items-center gap-3">
+        <img src="./assets/rash-logo.jpg" alt="RASH Studio" class="w-9 h-9 rounded-full border border-[#C5A059]" />
+        <div>
+          <div class="font-bold">RASH WEBAPP STUDIO</div>
+          <div>Layanan Pelanggan WA: <a href="https://wa.me/6285174273313" target="_blank" class="underline font-bold text-[#C5A059]">085174273313</a></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://lynk.id/rashstudio" target="_blank" rel="noopener" class="underline hover:text-[#C5A059]">Etalase Lynk.id: https://lynk.id/rashstudio</a>
+        <button onclick="openConfigModal()" class="underline opacity-70 hover:opacity-100">Koneksi Backend GAS</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       BOTTOM NAVIGATION BAR (MOBILE THUMB-FRIENDLY)
+       ========================================================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 rash-glass-nav border-t border-[#C5A059]/30 grid grid-cols-4 h-16 text-[11px] font-bold">
+    <button onclick="navigateTo('home')" class="flex flex-col items-center justify-center gap-0.5">
+      <span>🏠</span><span>Beranda</span>
+    </button>
+    <button onclick="navigateTo('portfolio')" class="flex flex-col items-center justify-center gap-0.5">
+      <span>💼</span><span>Portofolio</span>
+    </button>
+    <button onclick="navigateTo('affiliate')" class="flex flex-col items-center justify-center gap-0.5">
+      <span>🤝</span><span>Afiliasi</span>
+    </button>
+    <button onclick="navigateTo('client')" class="flex flex-col items-center justify-center gap-0.5">
+      <span>🔎</span><span>Order</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       MODALS (VIDEO PREVIEW, ORDER FORM, INVOICE, KONFIGURASI GAS)
+       ========================================================= -->
+  <!-- Video Preview Modal -->
+  <div id="video-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rash-card rounded-3xl max-w-2xl w-full p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 id="video-modal-title" class="font-bold text-sm sm:text-base">Video Preview</h4>
+        <button onclick="closeVideoModal()" class="w-10 h-10 rounded-xl rash-card-alt font-bold">✕</button>
+      </div>
+      <div id="video-modal-body" class="aspect-video rounded-2xl overflow-hidden bg-black"></div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rash-card rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 id="order-modal-title" class="font-extrabold text-lg">Form Pemesanan</h4>
+        <button onclick="closeOrderModal()" class="w-10 h-10 rounded-xl rash-card-alt font-bold">✕</button>
+      </div>
+      <form onsubmit="submitOrderModal(event)" class="space-y-3">
+        <div id="order-modal-summary" class="rash-card-alt rounded-2xl p-3 text-xs space-y-1"></div>
+        <input id="ord-name" type="text" required placeholder="Nama Lengkap / Nama Usaha" class="rash-input" />
+        <input id="ord-wa" type="tel" required placeholder="No. WhatsApp (cth: 08123456789)" class="rash-input" />
+        <input id="ord-email" type="email" placeholder="Email (Opsional, untuk rekap invoice)" class="rash-input" />
+        <input id="ord-ref" type="text" placeholder="Kode Referral (Opsional, otomatis jika dari link)" class="rash-input" />
+        <textarea id="ord-notes" rows="2" placeholder="Catatan kebutuhan singkat..." class="rash-input"></textarea>
+        <button type="submit" class="btn-gold w-full rounded-xl text-sm">Simpan Order &amp; Lanjut ke WhatsApp</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Modal -->
+  <div id="invoice-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="rash-card rounded-3xl max-w-lg w-full p-6 space-y-4">
+      <div id="invoice-print-area" class="space-y-4">
+        <!-- Diisi dinamis oleh app.js -->
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="window.print()" class="btn-gold flex-1 rounded-xl text-sm">Cetak / Simpan PDF</button>
+        <button onclick="document.getElementById('invoice-modal').classList.add('hidden')" class="btn-outline-gold px-5 rounded-xl text-sm font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config Backend GAS Modal -->
+  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rash-card rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 class="font-extrabold text-base">Hubungkan Backend Google Apps Script</h4>
+        <button onclick="document.getElementById('config-modal').classList.add('hidden')" class="w-9 h-9 rounded-xl rash-card-alt font-bold">✕</button>
+      </div>
+      <p class="text-xs opacity-80">Tempel URL Web App (`/exec`) dari Google Apps Script Anda untuk langsung menghubungkan aplikasi ke Google Sheets live.</p>
+      <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="rash-input text-xs" />
+      <div class="flex gap-2">
+        <button onclick="saveGasUrlOverride()" class="btn-gold flex-1 rounded-xl text-xs">Simpan &amp; Muat Ulang</button>
+        <button onclick="resetGasUrlOverride()" class="btn-outline-gold px-4 rounded-xl text-xs font-bold">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

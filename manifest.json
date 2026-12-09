@@ -1,0 +1,17 @@
+{
+  "name": "RASH WebApp Studio",
+  "short_name": "RASH Studio",
+  "description": "Ubah Ide Bisnis Jadi Aplikasi Siap Pakai. Layanan WebApp, POS, Landing Page & Sistem Afiliasi.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F3D3E",
+  "theme_color": "#0F3D3E",
+  "icons": [
+    {
+      "src": "./assets/rash-logo.jpg",
+      "sizes": "340x340",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
