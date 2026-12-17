@@ -53,8 +53,8 @@ const LOCAL_SEED_DATA = {
       category: 'Aplikasi Custom',
       tagline: 'Ekosistem resto lengkap: QR Menu meja, Kasir POS, Layar Dapur & Owner.',
       features: ['Scan QR pesan mandiri di meja', 'Sinkronisasi layar kasir & dapur', 'Dashboard laba & stok bahan'],
-      price: 1499000,
-      promoPrice: 999000,
+      price: 399000,
+      promoPrice: 249000,
       demoUrl: 'https://lynk.id/rashstudio',
       videoUrl: 'https://www.youtube.com/embed/M7lc1UVf-VE',
       badge: 'All-in-One'
@@ -65,8 +65,8 @@ const LOCAL_SEED_DATA = {
       category: 'Aplikasi Custom',
       tagline: 'Aplikasi kasir laundry kiloan/satuan dengan pelacakan status cucian.',
       features: ['Hitung otomatis kiloan & express', 'Kirim struk & info selesai via WA', 'Rekap piutang & kas harian'],
-      price: 599000,
-      promoPrice: 349000,
+      price: 399000,
+      promoPrice: 249000,
       demoUrl: 'https://lynk.id/rashstudio',
       videoUrl: 'https://www.youtube.com/embed/M7lc1UVf-VE',
       badge: 'Siap Pakai'
@@ -77,8 +77,8 @@ const LOCAL_SEED_DATA = {
       category: 'Landing Page',
       tagline: 'Halaman profil bisnis elegan mobile-first dengan tombol order langsung ke WA.',
       features: ['Desain eksklusif & cepat dibuka', 'Form order otomatis ke WhatsApp', 'Gratis deploy GitHub Pages / Vercel'],
-      price: 300000,
-      promoPrice: 179000,
+      price: 199000,
+      promoPrice: 99000,
       demoUrl: 'https://lynk.id/rashstudio',
       videoUrl: 'https://www.youtube.com/embed/M7lc1UVf-VE',
       badge: 'Hemat Rp0 Server'
