@@ -1498,6 +1498,49 @@ function renderAdminTab() {
         </div>
       </div>
     `;
+  } else if (tab === 'ai') {
+    box.innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base">Asisten AI Direktur (Gemini + Groq Failover)</h3>
+            <select id="admin-ai-provider" class="rash-input w-auto text-xs py-1.5 px-3">
+              <option value="auto">Otomatis (Gemini ➜ Groq)</option>
+              <option value="gemini">Utamakan Gemini</option>
+              <option value="groq">Utamakan Groq</option>
+            </select>
+          </div>
+          <div id="admin-ai-messages" class="rash-card-alt rounded-2xl p-4 h-72 overflow-y-auto space-y-3 text-xs">
+            <div class="rash-card rounded-2xl p-3">
+              Siap membantu, Direktur! Anda bisa minta dibuatkan draf balasan WA klien, ide konten promosi, atau ringkasan penawaran.
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="sendAdminAiMessage(null, 'Buatkan draf chat WA ramah untuk follow-up calon klien yang menanyakan E-Kasir Rp249.000.')" class="px-3 py-1.5 rounded-xl rash-card-alt text-[11px] font-bold">Draf Follow-Up WA</button>
+            <button type="button" onclick="sendAdminAiMessage(null, 'Buatkan 1 ide caption singkat TikTok/Status WA promo E-Kasir, Resto Pro, dan iLaundry Rp249rb.')" class="px-3 py-1.5 rounded-xl rash-card-alt text-[11px] font-bold">Ide Caption Promo</button>
+          </div>
+          <form onsubmit="sendAdminAiMessage(event)" class="flex gap-2">
+            <input id="admin-ai-input" type="text" maxlength="1000" placeholder="Tulis instruksi untuk Asisten AI..." class="rash-input text-xs flex-1" />
+            <button id="admin-ai-send-btn" type="submit" class="btn-gold px-5 rounded-xl text-xs font-bold">Kirim</button>
+          </form>
+        </div>
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base">Kunci API AI (Script Properties)</h3>
+          <p class="text-xs opacity-75">Kunci disimpan aman di server Google Apps Script (<code>ScriptProperties</code>), tidak pernah muncul di kode browser.</p>
+          <form onsubmit="saveAdminAiKeys(event)" class="rash-card-alt rounded-2xl p-4 space-y-3">
+            <div>
+              <label class="text-[11px] font-bold">Gemini API Key (Opsional)</label>
+              <input id="admin-gemini-key" type="password" placeholder="AIza..." class="rash-input text-xs mt-1" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold">Groq API Key (Opsional / Cadangan)</label>
+              <input id="admin-groq-key" type="password" placeholder="gsk_..." class="rash-input text-xs mt-1" />
+            </div>
+            <button type="submit" class="btn-teal w-full rounded-xl text-xs font-bold">Simpan API Key dengan Aman</button>
+          </form>
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -1637,4 +1680,147 @@ function saveGasUrlOverride() {
 function resetGasUrlOverride() {
   localStorage.removeItem('rash_gas_url_override');
   location.reload();
+}
+
+// ============================================================================
+// 14. ASISTEN AI PUBLIK & ADMIN (GEMINI + GROQ VIA GAS-PRO-API)
+// ============================================================================
+
+const AI_STATE = {
+  publicHistory: [],
+  adminHistory: []
+};
+
+function togglePublicAiWidget() {
+  const widget = document.getElementById('ai-chat-widget');
+  if (!widget) return;
+  widget.classList.toggle('hidden');
+  if (!widget.classList.contains('hidden')) {
+    const inp = document.getElementById('public-ai-input');
+    if (inp) inp.focus();
+  }
+}
+
+function appendAiBubble_(containerId, role, text, providerLabel) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  const isUser = role === 'user';
+  const div = document.createElement('div');
+  div.className = isUser
+    ? 'ml-8 rounded-2xl p-3 bg-[#C5A059] text-[#092627] font-medium whitespace-pre-line'
+    : 'mr-4 rash-card-alt rounded-2xl p-3 leading-relaxed whitespace-pre-line';
+  div.textContent = text;
+  if (!isUser && providerLabel) {
+    const badge = document.createElement('div');
+    badge.className = 'text-[10px] opacity-60 mt-1 font-bold';
+    badge.textContent = 'Dijawab oleh ' + providerLabel;
+    div.appendChild(badge);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function getLocalFallbackAiReply_(q) {
+  const low = q.toLowerCase();
+  if (low.includes('harga') || low.includes('biaya') || low.includes('paket')) {
+    return 'Harga promo RASH Studio (sekali bayar, tanpa biaya bulanan):\n• E-Kasir POS: Rp249.000 (normal Rp399rb)\n• Resto Pro: Rp249.000 (normal Rp399rb)\n• iLaundry POS: Rp249.000 (normal Rp399rb)\n• Paket Landing Page: Rp99.000 (normal Rp199rb)\n\nUntuk order langsung silakan klik lynk.id/rashstudio atau chat WA 085174273313.';
+  }
+  if (low.includes('pesan') || low.includes('order') || low.includes('beli')) {
+    return 'Cara pesan sangat mudah:\n1. Pilih aplikasi di Katalog atau klik lynk.id/rashstudio.\n2. Atau isi form konsultasi di web ini / chat WhatsApp 085174273313.\n3. Aplikasi langsung disiapkan dan diserahterimakan ke Google Drive Anda.';
+  }
+  return 'Terima kasih telah menghubungi RASH Studio! Untuk informasi detail & konsultasi kebutuhan usaha Anda, silakan klik tombol WA 085174273313 atau kunjungi etalase lynk.id/rashstudio.';
+}
+
+async function sendPublicAiMessage(event, presetText) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('public-ai-input');
+  const btn = document.getElementById('public-ai-send-btn');
+  const text = (presetText || (input ? input.value : '')).trim();
+  if (!text) return;
+  if (input && !presetText) input.value = '';
+
+  appendAiBubble_('public-ai-messages', 'user', text);
+  if (btn) btn.disabled = true;
+
+  try {
+    if (!isLiveBackendConfigured()) {
+      const reply = getLocalFallbackAiReply_(text);
+      appendAiBubble_('public-ai-messages', 'model', reply, 'Mode Info Cepat');
+      return;
+    }
+    const res = await apiPost({
+      action: 'askAiAssistant',
+      message: text,
+      history: AI_STATE.publicHistory
+    });
+    if (res && res.success && res.reply) {
+      AI_STATE.publicHistory.push({ role: 'user', text: text });
+      AI_STATE.publicHistory.push({ role: 'model', text: res.reply });
+      appendAiBubble_('public-ai-messages', 'model', res.reply, res.provider || 'AI');
+    } else {
+      const fallback = (res && res.code === 'AI_NOT_CONFIGURED')
+        ? getLocalFallbackAiReply_(text)
+        : ((res && res.message) || getLocalFallbackAiReply_(text));
+      appendAiBubble_('public-ai-messages', 'model', fallback);
+    }
+  } catch (err) {
+    appendAiBubble_('public-ai-messages', 'model', getLocalFallbackAiReply_(text));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function sendAdminAiMessage(event, presetText) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('admin-ai-input');
+  const btn = document.getElementById('admin-ai-send-btn');
+  const providerEl = document.getElementById('admin-ai-provider');
+  const text = (presetText || (input ? input.value : '')).trim();
+  if (!text) return;
+  if (input && !presetText) input.value = '';
+
+  appendAiBubble_('admin-ai-messages', 'user', text);
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await apiPost({
+      action: 'adminAskAi',
+      session_token: APP_STATE.session.token,
+      provider: providerEl ? providerEl.value : 'auto',
+      message: text,
+      history: AI_STATE.adminHistory
+    });
+    if (res && res.success && res.reply) {
+      AI_STATE.adminHistory.push({ role: 'user', text: text });
+      AI_STATE.adminHistory.push({ role: 'model', text: res.reply });
+      appendAiBubble_('admin-ai-messages', 'model', res.reply, res.provider || 'AI');
+    } else {
+      appendAiBubble_('admin-ai-messages', 'model', (res && res.message) || 'Gagal menghubungi Asisten AI. Pastikan API Key sudah disimpan.');
+    }
+  } catch (err) {
+    appendAiBubble_('admin-ai-messages', 'model', 'Terjadi kendala koneksi: ' + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function saveAdminAiKeys(event) {
+  event.preventDefault();
+  const geminiKey = (document.getElementById('admin-gemini-key')?.value || '').trim();
+  const groqKey = (document.getElementById('admin-groq-key')?.value || '').trim();
+  if (!geminiKey && !groqKey) {
+    showToast('Isi minimal satu API Key (Gemini atau Groq).', 'error');
+    return;
+  }
+  const res = await apiPost({
+    action: 'adminSaveAiKeys',
+    session_token: APP_STATE.session.token,
+    geminiKey,
+    groqKey
+  });
+  showToast(res.message || 'Tersimpan', res.success ? 'info' : 'error');
+  if (res.success) {
+    if (document.getElementById('admin-gemini-key')) document.getElementById('admin-gemini-key').value = '';
+    if (document.getElementById('admin-groq-key')) document.getElementById('admin-groq-key').value = '';
+  }
 }

@@ -616,6 +616,7 @@
         <button onclick="switchAdminTab('portfolio')" data-admintab="portfolio" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Portofolio &amp; Katalog</button>
         <button onclick="switchAdminTab('affiliates')" data-admintab="affiliates" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Afiliator, Lead &amp; Payout</button>
         <button onclick="switchAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Pengaturan &amp; Tarif</button>
+        <button onclick="switchAdminTab('ai')" data-admintab="ai" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold rash-card min-h-[44px]">Asisten AI &amp; Kunci API</button>
       </div>
 
       <div id="admin-tab-content" class="rash-card rounded-3xl p-5 sm:p-6">
@@ -722,6 +723,38 @@
         <button onclick="resetGasUrlOverride()" class="btn-outline-gold px-4 rounded-xl text-xs font-bold">Reset</button>
       </div>
     </div>
+  </div>
+
+  <!-- Floating Asisten AI Publik (CS RASH Studio) -->
+  <button id="ai-fab-btn" onclick="togglePublicAiWidget()" aria-label="Buka Asisten AI RASH Studio" class="fixed bottom-5 right-5 z-40 btn-gold rounded-full px-4 py-3 shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+    <span>💬 Tanya Asisten AI</span>
+  </button>
+
+  <div id="ai-chat-widget" class="hidden fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] max-w-sm rash-card rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-[#C5A059]/40">
+    <div class="px-4 py-3 bg-[#092627] text-white flex items-center justify-between">
+      <div>
+        <div class="font-extrabold text-sm text-[#C5A059]">Asisten AI RASH Studio</div>
+        <div class="text-[11px] opacity-80">Tanya harga, fitur &amp; cara order (Gratis 24 Jam)</div>
+      </div>
+      <button onclick="togglePublicAiWidget()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs">✕</button>
+    </div>
+
+    <div id="public-ai-messages" class="p-4 space-y-3 max-h-72 overflow-y-auto text-xs">
+      <div class="rash-card-alt rounded-2xl p-3 leading-relaxed">
+        Halo! Saya Asisten AI <strong>RASH Studio</strong>. Mau tanya harga paket (mulai <strong>Rp99rb</strong> / kasir <strong>Rp249rb</strong>) atau konsultasi aplikasi untuk usaha Anda?
+      </div>
+    </div>
+
+    <div class="px-4 pb-2 flex flex-wrap gap-1.5">
+      <button type="button" onclick="sendPublicAiMessage(null, 'Berapa harga E-Kasir, Resto Pro, dan iLaundry?')" class="px-2.5 py-1 rounded-full rash-card-alt text-[11px] font-semibold hover:opacity-80">Harga Aplikasi?</button>
+      <button type="button" onclick="sendPublicAiMessage(null, 'Bagaimana cara pesan dan serah terima?')" class="px-2.5 py-1 rounded-full rash-card-alt text-[11px] font-semibold hover:opacity-80">Cara Pesan?</button>
+      <a href="https://wa.me/6285174273313?text=Halo%20RASH%20Studio%2C%20saya%20mau%20konsultasi%20aplikasi" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold">WA 085174273313</a>
+    </div>
+
+    <form onsubmit="sendPublicAiMessage(event)" class="p-3 border-t border-black/10 dark:border-white/10 flex gap-2">
+      <input id="public-ai-input" type="text" maxlength="500" placeholder="Tulis pertanyaan Anda..." class="rash-input text-xs flex-1" />
+      <button id="public-ai-send-btn" type="submit" class="btn-gold px-4 rounded-xl text-xs font-bold">Kirim</button>
+    </form>
   </div>
 
   <script src="./app.js"></script>
