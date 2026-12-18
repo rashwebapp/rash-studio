@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rash-studio-v1';
+const CACHE_NAME = 'rash-studio-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -28,6 +28,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (event.request.url.includes('script.google.com')) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
